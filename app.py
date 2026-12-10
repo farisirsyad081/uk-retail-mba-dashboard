@@ -56,25 +56,28 @@ st.markdown(
         color: #CBD5E1;
         margin: 0;
     }
-    .kpi-solid {
-        background-color: #1E3A8A;
+    .kpi-card {
+        background-color: #EFF6FF;
+        border: 1.5px solid #93C5FD;
         border-radius: 10px;
         padding: 0.95rem 1.1rem;
-        color: #FFFFFF;
+        min-height: 92px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        box-shadow: 0 1px 2px rgba(30, 58, 138, 0.06);
     }
-    .kpi-solid.teal {
-        background-color: #0D9488;
-    }
-    .kpi-solid .k-lbl {
+    .kpi-card .k-lbl {
         font-size: 0.8rem;
         font-weight: 600;
-        color: #E2E8F0;
+        color: #1E40AF;
         margin-bottom: 0.25rem;
     }
-    .kpi-solid .k-val {
+    .kpi-card .k-val {
         font-size: 1.45rem;
         font-weight: 700;
-        color: #FFFFFF;
+        color: #0F172A;
+        line-height: 1.2;
     }
 
     /* White KPI cards with subtle elevation */
@@ -96,15 +99,15 @@ st.markdown(
         color: #0F172A !important;
     }
 
-    /* White container cards */
+    /* White container cards with crisp slate-blue border */
     div[data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #FFFFFF;
         border-radius: 10px !important;
-        border-color: #E2E8F0 !important;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        border: 1.5px solid #CBD5E1 !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
-    /* Override Streamlit default red tab highlight to match Navy theme */
+    /* Override Streamlit default red tab highlight reliably */
     .stTabs [data-baseweb="tab-list"] {
         gap: 1.25rem;
         border-bottom: 1px solid #CBD5E1;
@@ -113,12 +116,14 @@ st.markdown(
         color: #64748B;
         font-weight: 600;
         padding-bottom: 0.6rem;
+        border-bottom: 2px solid transparent;
     }
-    .stTabs [aria-selected="true"] {
+    .stTabs [data-baseweb="tab"][aria-selected="true"] {
         color: #1E3A8A !important;
+        border-bottom: 2px solid #1E3A8A !important;
     }
     .stTabs [data-baseweb="tab-highlight"] {
-        background-color: #1E3A8A !important;
+        display: none !important;
     }
 
     /* Clean sidebar summary table rows */
@@ -296,19 +301,16 @@ tab1, tab2, tab3, tab4 = st.tabs(
 # =========================================================
 with tab1:
     c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Clean UK Rows", "480,472")
-    c2.metric("Valid Invoices", "17,933")
+    with c1:
+        st.markdown('<div class="kpi-card"><div class="k-lbl">Clean UK Rows</div><div class="k-val">480,472</div></div>', unsafe_allow_html=True)
+    with c2:
+        st.markdown('<div class="kpi-card"><div class="k-lbl">Valid Invoices</div><div class="k-val">17,933</div></div>', unsafe_allow_html=True)
     with c3:
-        st.markdown(
-            '<div class="kpi-solid"><div class="k-lbl">Modeled Invoices</div><div class="k-val">16,524</div></div>',
-            unsafe_allow_html=True,
-        )
-    c4.metric("Unique Products", "3,993")
+        st.markdown('<div class="kpi-card"><div class="k-lbl">Modeled Invoices</div><div class="k-val">16,524</div></div>', unsafe_allow_html=True)
+    with c4:
+        st.markdown('<div class="kpi-card"><div class="k-lbl">Unique Products</div><div class="k-val">3,993</div></div>', unsafe_allow_html=True)
     with c5:
-        st.markdown(
-            '<div class="kpi-solid teal"><div class="k-lbl">Valid Product Sales</div><div class="k-val">£8.77M</div></div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown('<div class="kpi-card"><div class="k-lbl">Valid Product Sales</div><div class="k-val">£8.77M</div></div>', unsafe_allow_html=True)
 
     st.write("")
     col_trend, col_funnel = st.columns([2, 1])
