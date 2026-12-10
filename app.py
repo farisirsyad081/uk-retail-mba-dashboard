@@ -8,130 +8,72 @@ import streamlit as st
 
 st.set_page_config(
     page_title="UK Retail Segmentation & Market Basket Analysis",
-    page_icon="🛒",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 # =========================================================
-# CUSTOM MODERN STYLING (CSS)
+# CLEAN EDITORIAL STYLING (NO GRADIENTS, NO EMOJIS)
 # =========================================================
 st.markdown(
     """
     <style>
-    /* Global background & typography */
     .stApp {
-        background-color: #F6F8FC;
+        background-color: #FFFFFF;
+        color: #1E293B;
     }
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
-        color: #E2E8F0;
+        background-color: #F8FAFC;
+        border-right: 1px solid #E2E8F0;
     }
-    section[data-testid="stSidebar"] * {
-        color: #E2E8F0 !important;
-    }
-    section[data-testid="stSidebar"] .stMarkdown code {
-        background-color: rgba(255, 255, 255, 0.12) !important;
-        color: #38BDF8 !important;
-        padding: 2px 6px;
-        border-radius: 4px;
-    }
-
-    /* Hero Banner */
-    .hero-banner {
-        background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #0EA5E9 100%);
-        padding: 1.75rem 2rem;
-        border-radius: 16px;
-        color: white;
+    .page-header {
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #E2E8F0;
         margin-bottom: 1.25rem;
-        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
     }
-    .hero-banner h1 {
-        color: #FFFFFF !important;
-        font-size: 1.85rem !important;
+    .page-header h1 {
+        font-size: 1.75rem !important;
         font-weight: 700 !important;
-        margin: 0 0 0.4rem 0 !important;
-        letter-spacing: -0.02em;
+        color: #0F172A !important;
+        margin: 0 0 0.25rem 0 !important;
+        letter-spacing: -0.015em;
     }
-    .hero-banner p {
-        color: #E0F2FE !important;
-        font-size: 0.96rem;
-        margin: 0 0 0.9rem 0;
+    .page-header p {
+        font-size: 0.92rem;
+        color: #64748B;
+        margin: 0;
     }
-    .badge-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-    .hero-badge {
-        background: rgba(255, 255, 255, 0.15);
-        border: 1px solid rgba(255, 255, 255, 0.28);
-        color: #FFFFFF;
-        padding: 0.28rem 0.75rem;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 500;
-    }
-
-    /* Metric Cards */
     div[data-testid="stMetric"] {
-        background-color: #FFFFFF;
+        background-color: #F8FAFC;
         border: 1px solid #E2E8F0;
-        border-top: 4px solid #2563EB;
-        padding: 1rem 1.15rem;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        padding: 0.9rem 1rem;
+        border-radius: 8px;
     }
     div[data-testid="stMetricLabel"] {
-        font-size: 0.82rem !important;
-        font-weight: 600 !important;
+        font-size: 0.8rem !important;
+        font-weight: 500 !important;
         color: #64748B !important;
     }
     div[data-testid="stMetricValue"] {
-        font-size: 1.55rem !important;
-        font-weight: 700 !important;
+        font-size: 1.45rem !important;
+        font-weight: 600 !important;
         color: #0F172A !important;
     }
-
-    /* Modern Pill Tabs */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background-color: #E2E8F0;
-        padding: 6px;
-        border-radius: 12px;
+    .note-box {
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-left: 3px solid #1E40AF;
+        padding: 0.85rem 1rem;
+        border-radius: 6px;
         margin-bottom: 1rem;
     }
-    .stTabs [data-baseweb="tab"] {
-        border-radius: 8px;
-        padding: 8px 16px;
-        font-weight: 600;
-        color: #334155;
-        background-color: transparent;
-        border: none;
-    }
-    .stTabs [aria-selected="true"] {
-        background-color: #FFFFFF !important;
-        color: #1D4ED8 !important;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-    }
-
-    /* Info / Strategy Cards */
-    .strategy-card {
-        background: #FFFFFF;
-        border-left: 5px solid #2563EB;
-        border-radius: 10px;
-        padding: 1rem 1.25rem;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        margin-bottom: 1rem;
-    }
-    .strategy-card h4 {
-        margin: 0 0 0.35rem 0;
+    .note-box strong {
         color: #0F172A;
     }
-    .strategy-card p {
-        margin: 0;
+    .note-box p {
+        margin: 0.25rem 0 0 0;
         color: #475569;
-        font-size: 0.92rem;
+        font-size: 0.9rem;
     }
     </style>
     """,
@@ -142,32 +84,32 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 NON_PRODUCTS = ["DOTCOM POSTAGE", "POSTAGE", "MANUAL"]
 
 CLUSTER_LABELS = {
-    0: "Cluster 0 — Medium Baskets",
-    1: "Cluster 1 — Large / Wholesale Baskets",
-    2: "Cluster 2 — Small Retail Baskets",
+    0: "Cluster 0: Medium Baskets",
+    1: "Cluster 1: Large / Wholesale Baskets",
+    2: "Cluster 2: Small Retail Baskets",
 }
 
 CLUSTER_COLORS = {
-    "Cluster 0 — Medium Baskets": "#2563EB",
-    "Cluster 1 — Large / Wholesale Baskets": "#F97316",
-    "Cluster 2 — Small Retail Baskets": "#10B981",
+    "Cluster 0: Medium Baskets": "#2563EB",
+    "Cluster 1: Large / Wholesale Baskets": "#D97706",
+    "Cluster 2: Small Retail Baskets": "#059669",
 }
 
-CLUSTER_INSIGHTS = {
+CLUSTER_NOTES = {
     0: (
-        "Medium Baskets (57.63% of invoices)",
-        "Core everyday retail segment averaging 18.37 unique items and £296.77 per invoice. Ideal for themed cross-sell bundles and seasonal promotions.",
+        "Cluster 0: Medium Baskets (57.63% of modeled invoices)",
+        "Average 18.37 unique products and £296.77 per invoice. Represents standard retail orders suitable for themed product bundles.",
         "#2563EB",
     ),
     1: (
-        "Large / Wholesale Baskets (25.55% of invoices)",
-        "High-volume B2B / reseller buyers averaging 66.57 unique items and £1,217.03 per invoice. Generates 793,364 rules at min_support=0.01; best suited for bulk multi-pack discounts and tiered pricing.",
-        "#F97316",
+        "Cluster 1: Large / Wholesale Baskets (25.55% of modeled invoices)",
+        "Average 66.57 unique products and £1,217.03 per invoice. High-volume B2B or reseller orders generating 793,364 rules at min_support = 0.01.",
+        "#D97706",
     ),
     2: (
-        "Small Retail Baskets (16.82% of invoices)",
-        "Low-volume casual shoppers averaging 5.95 unique items and £90.97 per invoice. Best targeted with impulse add-on pairs and free-shipping threshold nudges.",
-        "#10B981",
+        "Cluster 2: Small Retail Baskets (16.82% of modeled invoices)",
+        "Average 5.95 unique products and £90.97 per invoice. Small everyday orders with sparse co-occurrence (6 rules at min_support = 0.01).",
+        "#059669",
     ),
 }
 
@@ -220,19 +162,13 @@ apriori_eval_df = load_csv("apriori_evaluation.csv")
 rules_df = load_rules()
 
 # =========================================================
-# HERO BANNER
+# HEADER
 # =========================================================
 st.markdown(
     """
-    <div class="hero-banner">
-        <h1>🛒 UK Online Retail Segmentation &amp; Market Basket Analysis</h1>
-        <p>Interactive analytics dashboard combining K-Means invoice segmentation and Apriori association rule mining on United Kingdom retail transactions (Dec 2010 – Dec 2011).</p>
-        <div class="badge-row">
-            <span class="hero-badge">📦 16,524 Modeled Invoices</span>
-            <span class="hero-badge">🧩 K-Means Clustering (K = 3)</span>
-            <span class="hero-badge">🔗 824,348 Apriori Rules</span>
-            <span class="hero-badge">🛍️ 3,993 Unique Products</span>
-        </div>
+    <div class="page-header">
+        <h1>UK Online Retail Segmentation &amp; Market Basket Analysis</h1>
+        <p>Transaction period: Dec 2010 to Dec 2011 | Methods: K-Means Clustering (K = 3) &amp; Apriori Association Rule Mining</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -242,34 +178,33 @@ st.markdown(
 # SIDEBAR
 # =========================================================
 with st.sidebar:
-    st.markdown("### ⚙️ Dashboard Controls")
-    exclude_non_prod = st.toggle(
-        "Exclude non-product items",
+    st.subheader("Controls")
+    exclude_non_prod = st.checkbox(
+        "Exclude non-product items (DOTCOM POSTAGE, POSTAGE, MANUAL)",
         value=True,
-        help="Removes DOTCOM POSTAGE, POSTAGE, and MANUAL from product rankings.",
     )
     st.divider()
-    st.markdown("### 📊 Data Cleaning Pipeline")
+    st.subheader("Dataset Summary")
     st.markdown(
-        "- **Raw Dataset:** `522,064` rows\n"
-        "- **After Cleaning:** `514,848` rows\n"
-        "- **UK Filtered:** `480,472` rows\n"
-        "- **Valid Products:** `479,268` rows\n"
-        "- **Modeled Baskets (>=2 items):** `16,524` invoices\n"
-        f"- **Loaded Rules:** `{len(rules_df):,}`"
+        "- Raw records: `522,064`\n"
+        "- After cleaning: `514,848`\n"
+        "- UK subset: `480,472`\n"
+        "- Valid product rows: `479,268`\n"
+        "- Modeled invoices (>= 2 items): `16,524`\n"
+        f"- Apriori rules loaded: `{len(rules_df):,}`"
     )
     st.divider()
-    st.caption("DMV Final Project • Statistics ITS")
+    st.caption("Data Mining & Visualization | Department of Statistics, ITS")
 
 # =========================================================
 # TABS
 # =========================================================
 tab1, tab2, tab3, tab4 = st.tabs(
     [
-        "📊 Overview & EDA",
-        "🎯 K-Means Segmentation",
-        "🔗 Apriori Rules Explorer",
-        "🛍️ Smart Bundling Simulator",
+        "Overview & EDA",
+        "K-Means Clustering",
+        "Association Rules",
+        "Product Bundling",
     ]
 )
 
@@ -279,8 +214,8 @@ tab1, tab2, tab3, tab4 = st.tabs(
 with tab1:
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Clean UK Rows", "480,472")
-    c2.metric("Valid Product Invoices", "17,933")
-    c3.metric("Modeled Invoices", "16,524", help="Invoices with >= 2 unique valid products")
+    c2.metric("Valid Invoices", "17,933")
+    c3.metric("Modeled Invoices", "16,524")
     c4.metric("Unique Products", "3,993")
     c5.metric("Valid Product Sales", "£8.77M")
 
@@ -289,11 +224,11 @@ with tab1:
 
     with col_trend:
         with st.container(border=True):
-            st.subheader("Monthly Transaction & Revenue Trend")
+            st.subheader("Monthly Transactions & Revenue")
             if not monthly_df.empty:
                 months_list = list(monthly_df["Month"])
                 start_m, end_m = st.select_slider(
-                    "Filter month range:",
+                    "Month range:",
                     options=months_list,
                     value=(months_list[0], months_list[-1]),
                 )
@@ -315,16 +250,16 @@ with tab1:
                     go.Scatter(
                         x=m_view["Month"],
                         y=m_view["Total_Sales"],
-                        name="Total Sales (£)",
+                        name="Sales (£)",
                         mode="lines+markers",
-                        line=dict(color="#F97316", width=3),
-                        marker=dict(size=7),
+                        line=dict(color="#D97706", width=2.5),
+                        marker=dict(size=6),
                     ),
                     secondary_y=True,
                 )
                 fig_month.update_layout(
                     template="plotly_white",
-                    height=360,
+                    height=350,
                     hovermode="x unified",
                     margin=dict(l=10, r=10, t=20, b=10),
                     legend=dict(orientation="h", y=1.12),
@@ -335,7 +270,7 @@ with tab1:
 
     with col_funnel:
         with st.container(border=True):
-            st.subheader("Data Reduction Funnel")
+            st.subheader("Data Filtering Stages")
             funnel_stages = [
                 "Raw Dataset",
                 "Cleaned Rows",
@@ -348,12 +283,12 @@ with tab1:
                     y=funnel_stages,
                     x=funnel_vals,
                     textinfo="value+percent initial",
-                    marker={"color": ["#1E3A8A", "#2563EB", "#0EA5E9", "#10B981"]},
+                    marker={"color": ["#1E3A8A", "#2563EB", "#3B82F6", "#059669"]},
                 )
             )
             fig_funnel.update_layout(
                 template="plotly_white",
-                height=425,
+                height=415,
                 margin=dict(l=10, r=10, t=10, b=10),
             )
             st.plotly_chart(fig_funnel, use_container_width=True)
@@ -362,15 +297,15 @@ with tab1:
 
     with col_left:
         with st.container(border=True):
-            st.subheader("Top Products Explorer")
+            st.subheader("Top Products")
             p_c1, p_c2 = st.columns([2, 1])
             metric_choice = p_c1.radio(
-                "Rank by:",
+                "Metric:",
                 ["Invoice_Count", "Total_Quantity", "Total_Sales"],
                 horizontal=True,
             )
-            top_n = p_c2.slider("Top N:", 5, 25, 10)
-            prod_search = st.text_input("Search product name:", placeholder="e.g., JUMBO BAG, REGENCY...")
+            top_n = p_c2.slider("Show top:", 5, 25, 10)
+            prod_search = st.text_input("Filter by product name:", placeholder="e.g., JUMBO BAG, REGENCY")
 
             if not product_df.empty:
                 p_view = product_df.copy()
@@ -386,14 +321,12 @@ with tab1:
                     x=metric_choice,
                     y="Itemname",
                     orientation="h",
-                    color=metric_choice,
-                    color_continuous_scale="Blues",
+                    color_discrete_sequence=["#2563EB"],
                 )
                 fig_top.update_layout(
                     template="plotly_white",
-                    height=400,
+                    height=390,
                     showlegend=False,
-                    coloraxis_showscale=False,
                     margin=dict(l=10, r=10, t=10, b=10),
                     yaxis_title="",
                 )
@@ -401,16 +334,16 @@ with tab1:
 
     with col_right:
         with st.container(border=True):
-            st.subheader("Basket Size Distribution (Unique Items/Invoice)")
+            st.subheader("Basket Size Distribution")
             if not basket_df.empty:
                 bins = [0, 1, 2, 5, 10, 20, 50, 10000]
                 labels = [
                     "1 Item (Excluded)",
                     "2 Items",
-                    "3–5 Items",
-                    "6–10 Items",
-                    "11–20 Items",
-                    "21–50 Items",
+                    "3-5 Items",
+                    "6-10 Items",
+                    "11-20 Items",
+                    "21-50 Items",
                     ">50 Items",
                 ]
                 b_copy = basket_df.copy()
@@ -437,7 +370,7 @@ with tab1:
                 )
                 fig_basket.update_layout(
                     template="plotly_white",
-                    height=475,
+                    height=465,
                     margin=dict(l=10, r=10, t=25, b=10),
                     xaxis_title="Unique Products per Invoice",
                     yaxis_title="Number of Invoices",
@@ -445,11 +378,11 @@ with tab1:
                 st.plotly_chart(fig_basket, use_container_width=True)
 
 # =========================================================
-# TAB 2: K-MEANS SEGMENTATION
+# TAB 2: K-MEANS CLUSTERING
 # =========================================================
 with tab2:
     with st.container(border=True):
-        st.subheader("Optimal K Selection: Elbow Method (SSE) & Silhouette Score")
+        st.subheader("Cluster Evaluation: SSE & Silhouette Score (K = 2 to 6)")
         if not eval_df.empty:
             fig_eval = make_subplots(specs=[[{"secondary_y": True}]])
             fig_eval.add_trace(
@@ -458,8 +391,8 @@ with tab2:
                     y=eval_df["SSE"],
                     name="SSE (Inertia)",
                     mode="lines+markers",
-                    line=dict(color="#2563EB", width=3),
-                    marker=dict(size=8),
+                    line=dict(color="#2563EB", width=2.5),
+                    marker=dict(size=7),
                 ),
                 secondary_y=False,
             )
@@ -469,21 +402,21 @@ with tab2:
                     y=eval_df["Silhouette_Score"],
                     name="Silhouette Score",
                     mode="lines+markers",
-                    line=dict(color="#F97316", width=3, dash="dot"),
-                    marker=dict(size=8),
+                    line=dict(color="#D97706", width=2.5, dash="dot"),
+                    marker=dict(size=7),
                 ),
                 secondary_y=True,
             )
             fig_eval.add_vline(
                 x=3,
                 line_dash="dash",
-                line_color="#10B981",
-                annotation_text="Selected K = 3",
+                line_color="#059669",
+                annotation_text="K = 3",
                 annotation_position="top right",
             )
             fig_eval.update_layout(
                 template="plotly_white",
-                height=340,
+                height=330,
                 hovermode="x unified",
                 margin=dict(l=10, r=10, t=25, b=10),
                 legend=dict(orientation="h", y=1.12),
@@ -493,20 +426,20 @@ with tab2:
             fig_eval.update_yaxes(title_text="Silhouette Score", secondary_y=True)
             st.plotly_chart(fig_eval, use_container_width=True)
 
-    st.subheader("Interactive Segment Inspector (K = 3)")
+    st.subheader("Cluster Summary (K = 3)")
     sel_cluster = st.radio(
-        "Highlight segment:",
+        "Filter segment:",
         ["All Clusters", 0, 1, 2],
         format_func=lambda x: "All Clusters" if x == "All Clusters" else CLUSTER_LABELS[x],
         horizontal=True,
     )
 
     if sel_cluster != "All Clusters":
-        title, desc, color = CLUSTER_INSIGHTS[sel_cluster]
+        title, desc, color = CLUSTER_NOTES[sel_cluster]
         st.markdown(
             f"""
-            <div class="strategy-card" style="border-left-color: {color};">
-                <h4>{title}</h4>
+            <div class="note-box" style="border-left-color: {color};">
+                <strong>{title}</strong>
                 <p>{desc}</p>
             </div>
             """,
@@ -522,7 +455,7 @@ with tab2:
         st.dataframe(cs[cols], use_container_width=True, hide_index=True)
 
     with st.container(border=True):
-        st.subheader("Interactive Cluster Scatter Plot (2D / 3D)")
+        st.subheader("Invoice Distribution by Cluster")
         if not invoice_clusters_df.empty:
             ic = invoice_clusters_df.copy()
             if sel_cluster != "All Clusters":
@@ -532,14 +465,14 @@ with tab2:
             ic_sample = ic.sample(sample_n, random_state=42)
 
             s_col1, s_col2 = st.columns(2)
-            view_dim = s_col1.radio("Plot Dimension:", ["2D View", "3D View"], horizontal=True)
+            view_dim = s_col1.radio("View:", ["2D Scatter", "3D Scatter"], horizontal=True)
             axis_mode = s_col2.radio(
-                "Scale Mode:",
+                "Scale:",
                 ["Log Scale (Model Space)", "Original Scale (< 99th pct)"],
                 horizontal=True,
             )
 
-            if view_dim == "3D View":
+            if view_dim == "3D Scatter":
                 fig_sc = px.scatter_3d(
                     ic_sample,
                     x="Log_Total_Quantity" if "Log" in axis_mode else "Total_Quantity",
@@ -550,7 +483,7 @@ with tab2:
                     hover_data=["BillNo", "Total_Quantity", "Total_Transaction"],
                     opacity=0.65,
                 )
-                fig_sc.update_layout(height=520, margin=dict(l=0, r=0, t=10, b=0))
+                fig_sc.update_layout(height=500, margin=dict(l=0, r=0, t=10, b=0))
             else:
                 if "Log" in axis_mode:
                     fig_sc = px.scatter(
@@ -580,18 +513,18 @@ with tab2:
                     )
                 fig_sc.update_layout(
                     template="plotly_white",
-                    height=440,
+                    height=430,
                     margin=dict(l=10, r=10, t=10, b=10),
                 )
             st.plotly_chart(fig_sc, use_container_width=True)
 
 # =========================================================
-# TAB 3: APRIORI ASSOCIATION RULES
+# TAB 3: ASSOCIATION RULES
 # =========================================================
 with tab3:
     if not apriori_eval_df.empty:
         with st.container(border=True):
-            st.subheader("Apriori Performance Across Scopes & Minimum Support")
+            st.subheader("Apriori Evaluation by Scope and Minimum Support")
             e1, e2 = st.columns([1.2, 1])
             with e1:
                 st.dataframe(apriori_eval_df, use_container_width=True, hide_index=True)
@@ -605,7 +538,7 @@ with tab3:
                     log_y=True,
                     text="Rules_After_Lift",
                     labels={"color": "Min Support", "Rules_After_Lift": "Rules (Log Scale)"},
-                    color_discrete_sequence=["#2563EB", "#0EA5E9", "#10B981"],
+                    color_discrete_sequence=["#1E3A8A", "#2563EB", "#60A5FA"],
                 )
                 fig_eval_bar.update_layout(
                     template="plotly_white",
@@ -616,12 +549,12 @@ with tab3:
 
     if not rules_df.empty:
         with st.container(border=True):
-            st.subheader("Interactive Rules Filter & Search")
+            st.subheader("Rules Filter")
             f1, f2, f3, f4, f5 = st.columns([1.1, 1, 1.2, 1.2, 1.5])
 
             scopes = ["All_UK", "Cluster_0", "Cluster_1", "Cluster_2"]
             avail_scopes = [s for s in scopes if s in rules_df["Scope"].unique()]
-            selected_scope = f1.selectbox("Scope / Segment", avail_scopes)
+            selected_scope = f1.selectbox("Scope", avail_scopes)
 
             sup_vals = sorted(
                 [round(float(x), 2) for x in rules_df["min_support_setting"].dropna().unique()]
@@ -629,7 +562,7 @@ with tab3:
             selected_sup = f2.selectbox("Min Support", sup_vals)
             min_conf = f3.slider("Min Confidence", 0.30, 1.00, 0.30, 0.05)
             min_lift = f4.slider("Min Lift", 1.0, 20.0, 1.0, 0.5)
-            keyword = f5.text_input("Search Item Keyword:", placeholder="e.g., JUMBO, TEA, HERB")
+            keyword = f5.text_input("Search keyword:", placeholder="e.g., JUMBO, TEA, HERB")
 
             filtered = rules_df[
                 (rules_df["Scope"] == selected_scope)
@@ -649,15 +582,15 @@ with tab3:
 
             m1, m2, m3, m4 = st.columns(4)
             m1.metric("Rules Matched", f"{len(filtered):,}")
-            m2.metric("Avg Confidence", f"{filtered['confidence'].mean():.3f}" if len(filtered) else "0")
-            m3.metric("Avg Lift", f"{filtered['lift'].mean():.2f}" if len(filtered) else "0")
+            m2.metric("Mean Confidence", f"{filtered['confidence'].mean():.3f}" if len(filtered) else "0")
+            m3.metric("Mean Lift", f"{filtered['lift'].mean():.2f}" if len(filtered) else "0")
             m4.metric("Max Lift", f"{filtered['lift'].max():.2f}" if len(filtered) else "0")
 
             if len(filtered) > 0:
                 plot_df = filtered.head(3000) if len(filtered) > 3000 else filtered
                 if len(filtered) > 3000:
                     st.caption(
-                        f"Plotting top 3,000 rules by Lift out of {len(filtered):,} matched rules for smooth browser rendering."
+                        f"Displaying top 3,000 rules by Lift out of {len(filtered):,} matched rules."
                     )
 
                 c_sc, c_bar = st.columns([1.2, 1])
@@ -669,8 +602,8 @@ with tab3:
                         size="lift",
                         color="lift",
                         hover_data=["antecedents", "consequents", "lift"],
-                        color_continuous_scale="Viridis",
-                        title="Support vs Confidence (Size & Color = Lift)",
+                        color_continuous_scale="Blues",
+                        title="Support vs Confidence (Color & Size = Lift)",
                     )
                     fig_rules.update_layout(template="plotly_white", height=380)
                     st.plotly_chart(fig_rules, use_container_width=True)
@@ -679,7 +612,7 @@ with tab3:
                     top_rules = filtered.head(10).copy()
                     top_rules["Rule"] = (
                         top_rules["antecedents"].str.slice(0, 22)
-                        + " → "
+                        + " -> "
                         + top_rules["consequents"].str.slice(0, 22)
                     )
                     fig_top_r = px.bar(
@@ -688,7 +621,7 @@ with tab3:
                         y="Rule",
                         orientation="h",
                         color="confidence",
-                        color_continuous_scale="Teal",
+                        color_continuous_scale="Blues",
                         title="Top 10 Rules by Lift",
                     )
                     fig_top_r.update_layout(
@@ -706,22 +639,22 @@ with tab3:
 
                 csv_bytes = filtered.head(5000).to_csv(index=False).encode("utf-8")
                 st.download_button(
-                    "⬇️ Download Filtered Rules (Top 5,000 CSV)",
+                    "Download Filtered Rules (Top 5,000 CSV)",
                     data=csv_bytes,
                     file_name=f"apriori_rules_{selected_scope}_sup{selected_sup}.csv",
                     mime="text/csv",
                 )
             else:
-                st.info("No rules match the current filters. Try lowering Confidence/Lift or clearing the keyword.")
+                st.info("No rules match the current filters.")
 
 # =========================================================
-# TAB 4: SMART BUNDLING SIMULATOR
+# TAB 4: PRODUCT BUNDLING
 # =========================================================
 with tab4:
     if not rules_df.empty:
-        st.subheader("🛍️ Interactive Basket & Cross-Sell Simulator")
+        st.subheader("Product Bundling Lookup")
         st.caption(
-            "Select a customer segment and add one or more items to a virtual shopping basket to see real-time Apriori bundling recommendations."
+            "Select a segment, minimum support, and one or more products to inspect frequently co-purchased items."
         )
 
         b1, b2 = st.columns(2)
@@ -729,12 +662,12 @@ with tab4:
             s for s in ["All_UK", "Cluster_0", "Cluster_1", "Cluster_2"]
             if s in rules_df["Scope"].unique()
         ]
-        b_scope = b1.selectbox("Customer Segment", scope_opts, key="bundle_scope")
+        b_scope = b1.selectbox("Segment", scope_opts, key="bundle_scope")
 
         sup_opts = sorted(
             [round(float(x), 2) for x in rules_df["min_support_setting"].dropna().unique()]
         )
-        b_sup = b2.selectbox("Minimum Support Setting", sup_opts, key="bundle_sup")
+        b_sup = b2.selectbox("Min Support Setting", sup_opts, key="bundle_sup")
 
         sub_r = rules_df[
             (rules_df["Scope"] == b_scope)
@@ -742,7 +675,6 @@ with tab4:
         ]
 
         if not sub_r.empty:
-            # Extract individual unique items from antecedents
             single_items = sorted(
                 {
                     item.strip()
@@ -751,7 +683,7 @@ with tab4:
                 }
             )
             cart_items = st.multiselect(
-                "Add items currently in the customer's basket:",
+                "Selected items in basket (up to 4):",
                 options=single_items,
                 default=[single_items[0]] if single_items else [],
                 max_selections=4,
@@ -767,7 +699,6 @@ with tab4:
                     .sort_values(["lift", "confidence"], ascending=False)
                     .drop_duplicates(subset=["consequents"])
                 )
-                # Exclude items already in the cart from recommendations
                 matches = matches[
                     ~matches["consequents"].apply(
                         lambda c: any(ci == str(c).strip() for ci in cart_items)
@@ -776,17 +707,16 @@ with tab4:
 
                 if not matches.empty:
                     top3 = matches.head(3)
-                    st.markdown("#### 🌟 Top Recommended Add-On Products")
                     rc_cols = st.columns(len(top3))
                     for idx, (_, row) in enumerate(top3.iterrows()):
                         with rc_cols[idx]:
                             st.metric(
-                                label=f"Recommendation #{idx + 1}",
-                                value=f"Lift {row['lift']:.2f}x",
-                                delta=f"Conf {row['confidence'] * 100:.1f}%",
+                                label=f"Rank #{idx + 1}",
+                                value=f"Lift {row['lift']:.2f}",
+                                delta=f"Confidence {row['confidence'] * 100:.1f}%",
                             )
                             st.markdown(f"**{row['consequents']}**")
-                            st.caption(f"Triggered by: `{row['antecedents']}`")
+                            st.caption(f"Antecedent: `{row['antecedents']}`")
 
                     fig_rec = px.bar(
                         matches.head(12).sort_values("lift", ascending=True),
@@ -795,7 +725,7 @@ with tab4:
                         orientation="h",
                         color="confidence",
                         color_continuous_scale="Blues",
-                        title="Top Co-Purchased Products Ranked by Lift",
+                        title="Top Co-Purchased Products by Lift",
                     )
                     fig_rec.update_layout(
                         template="plotly_white",
@@ -810,10 +740,10 @@ with tab4:
                         hide_index=True,
                     )
                 else:
-                    st.info("No additional product recommendations found for this combination.")
+                    st.info("No matching co-purchased items found for this selection.")
             else:
-                st.info("Select at least 1 product above to generate bundling recommendations.")
+                st.info("Select at least one item to view bundling rules.")
         else:
             st.info(
-                "No rules found for this segment and minimum support setting (e.g., Cluster 2 has 0 rules at min_support >= 0.02)."
+                "No rules available for this segment and minimum support setting (Cluster 2 has 0 rules at min_support >= 0.02)."
             )
