@@ -25,54 +25,119 @@ CONTINUOUS_NAVY = ["#60A5FA", "#2563EB", "#1E40AF", "#0F172A"]
 st.markdown(
     """
     <style>
+    /* Soft canvas background so white cards stand out cleanly */
     .stApp {
-        background-color: #FFFFFF;
+        background-color: #F1F5F9;
         color: #1E293B;
     }
+
+    /* Clean white sidebar with subtle border */
     section[data-testid="stSidebar"] {
-        background-color: #F8FAFC;
+        background-color: #FFFFFF;
         border-right: 1px solid #E2E8F0;
     }
+
+    /* Header card with crisp navy left accent (no gradient) */
     .page-header {
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid #E2E8F0;
-        margin-bottom: 1.25rem;
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-left: 5px solid #1E3A8A;
+        border-radius: 10px;
+        padding: 1.15rem 1.5rem;
+        margin-bottom: 1.1rem;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .page-header .eyebrow {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #1E3A8A;
+        margin-bottom: 0.25rem;
     }
     .page-header h1 {
-        font-size: 1.75rem !important;
+        font-size: 1.65rem !important;
         font-weight: 700 !important;
         color: #0F172A !important;
         margin: 0 0 0.25rem 0 !important;
         letter-spacing: -0.015em;
     }
     .page-header p {
-        font-size: 0.92rem;
+        font-size: 0.9rem;
         color: #64748B;
         margin: 0;
     }
+
+    /* White KPI cards with subtle elevation */
     div[data-testid="stMetric"] {
-        background-color: #F8FAFC;
+        background-color: #FFFFFF;
         border: 1px solid #E2E8F0;
-        padding: 0.9rem 1rem;
-        border-radius: 8px;
+        padding: 0.95rem 1.1rem;
+        border-radius: 10px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     div[data-testid="stMetricLabel"] {
         font-size: 0.8rem !important;
-        font-weight: 500 !important;
+        font-weight: 600 !important;
         color: #64748B !important;
     }
     div[data-testid="stMetricValue"] {
         font-size: 1.45rem !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
         color: #0F172A !important;
     }
+
+    /* White container cards */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #FFFFFF;
+        border-radius: 10px !important;
+        border-color: #E2E8F0 !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Override Streamlit default red tab highlight to match Navy theme */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 1.25rem;
+        border-bottom: 1px solid #CBD5E1;
+    }
+    .stTabs [data-baseweb="tab"] {
+        color: #64748B;
+        font-weight: 600;
+        padding-bottom: 0.6rem;
+    }
+    .stTabs [aria-selected="true"] {
+        color: #1E3A8A !important;
+    }
+    .stTabs [data-baseweb="tab-highlight"] {
+        background-color: #1E3A8A !important;
+    }
+
+    /* Clean sidebar summary table rows */
+    .sb-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.35rem 0;
+        border-bottom: 1px dashed #E2E8F0;
+        font-size: 0.86rem;
+    }
+    .sb-row span.lbl {
+        color: #475569;
+    }
+    .sb-row span.val {
+        font-weight: 600;
+        color: #0F172A;
+    }
+
+    /* Note callout box */
     .note-box {
-        background-color: #F8FAFC;
+        background-color: #FFFFFF;
         border: 1px solid #E2E8F0;
-        border-left: 3px solid #1E3A8A;
-        padding: 0.85rem 1rem;
-        border-radius: 6px;
+        border-left: 4px solid #1E3A8A;
+        padding: 0.85rem 1.1rem;
+        border-radius: 8px;
         margin-bottom: 1rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .note-box strong {
         color: #0F172A;
@@ -174,8 +239,9 @@ rules_df = load_rules()
 st.markdown(
     """
     <div class="page-header">
+        <div class="eyebrow">Data Mining &amp; Visualization | Department of Statistics, ITS</div>
         <h1>UK Online Retail Segmentation &amp; Market Basket Analysis</h1>
-        <p>Transaction period: Dec 2010 to Dec 2011 | Methods: K-Means Clustering (K = 3) &amp; Apriori Association Rule Mining</p>
+        <p>Transaction period: Dec 2010 to Dec 2011 &nbsp;|&nbsp; K-Means Clustering (K = 3) &amp; Apriori Association Rule Mining</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -193,15 +259,19 @@ with st.sidebar:
     st.divider()
     st.subheader("Dataset Summary")
     st.markdown(
-        "- Raw records: `522,064`\n"
-        "- After cleaning: `514,848`\n"
-        "- UK subset: `480,472`\n"
-        "- Valid product rows: `479,268`\n"
-        "- Modeled invoices (>= 2 items): `16,524`\n"
-        f"- Apriori rules loaded: `{len(rules_df):,}`"
+        f"""
+        <div class="sb-row"><span class="lbl">Raw records</span><span class="val">522,064</span></div>
+        <div class="sb-row"><span class="lbl">After cleaning</span><span class="val">514,848</span></div>
+        <div class="sb-row"><span class="lbl">UK subset</span><span class="val">480,472</span></div>
+        <div class="sb-row"><span class="lbl">Valid product rows</span><span class="val">479,268</span></div>
+        <div class="sb-row"><span class="lbl">Modeled invoices</span><span class="val">16,524</span></div>
+        <div class="sb-row"><span class="lbl">Unique products</span><span class="val">3,993</span></div>
+        <div class="sb-row" style="border-bottom:none;"><span class="lbl">Apriori rules</span><span class="val">{len(rules_df):,}</span></div>
+        """,
+        unsafe_allow_html=True,
     )
     st.divider()
-    st.caption("Data Mining & Visualization | Department of Statistics, ITS")
+    st.caption("Prepared by Faris Irsyad & Muhammad Lutfi")
 
 # =========================================================
 # TABS
@@ -534,9 +604,19 @@ with tab3:
     if not apriori_eval_df.empty:
         with st.container(border=True):
             st.subheader("Apriori Evaluation by Scope and Minimum Support")
-            e1, e2 = st.columns([1.2, 1])
+            e1, e2 = st.columns([1.25, 1])
             with e1:
-                st.dataframe(apriori_eval_df, use_container_width=True, hide_index=True)
+                display_cols = [
+                    "Scope",
+                    "Transactions",
+                    "Candidate_Products",
+                    "Min_Support",
+                    "Frequent_Itemsets",
+                    "Rules_After_Lift",
+                    "Runtime_Seconds",
+                ]
+                avail_cols = [c for c in display_cols if c in apriori_eval_df.columns]
+                st.dataframe(apriori_eval_df[avail_cols], use_container_width=True, hide_index=True)
             with e2:
                 fig_eval_bar = px.bar(
                     apriori_eval_df,
