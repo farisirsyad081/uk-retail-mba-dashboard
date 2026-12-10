@@ -57,20 +57,20 @@ st.markdown(
         margin: 0;
     }
     .kpi-card {
-        background-color: #EFF6FF;
-        border: 1.5px solid #93C5FD;
-        border-radius: 10px;
+        background-color: #FFFFFF;
+        border: 1.5px solid #CBD5E1;
+        border-radius: 8px;
         padding: 0.95rem 1.1rem;
         min-height: 92px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        box-shadow: 0 1px 2px rgba(30, 58, 138, 0.06);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .kpi-card .k-lbl {
         font-size: 0.8rem;
         font-weight: 600;
-        color: #1E40AF;
+        color: #64748B;
         margin-bottom: 0.25rem;
     }
     .kpi-card .k-val {
@@ -99,12 +99,30 @@ st.markdown(
         color: #0F172A !important;
     }
 
-    /* White container cards with crisp slate-blue border */
+    /* White container cards with crisp border and seamless white interior */
+    div[data-testid="stVerticalBlockBorderWrapper"],
+    div[data-testid="stVerticalBlockBorderWrapper"] > div {
+        background-color: #FFFFFF !important;
+        border-radius: 8px !important;
+    }
     div[data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #FFFFFF;
-        border-radius: 10px !important;
-        border: 1.5px solid #CBD5E1 !important;
+        border: 1.5px solid #94A3B8 !important;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Replace Streamlit default red accent on sliders, radios, checkboxes with Navy */
+    :root {
+        --primary-color: #1E3A8A;
+    }
+    input[type="checkbox"], input[type="radio"] {
+        accent-color: #1E3A8A !important;
+    }
+    div[data-baseweb="slider"] div[role="slider"] {
+        background-color: #1E3A8A !important;
+        border-color: #1E3A8A !important;
+    }
+    div[data-baseweb="slider"] > div > div > div:nth-child(2) {
+        background-color: #1E3A8A !important;
     }
 
     /* Override Streamlit default red tab highlight reliably */
