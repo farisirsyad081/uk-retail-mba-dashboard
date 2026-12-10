@@ -13,8 +13,15 @@ st.set_page_config(
 )
 
 # =========================================================
-# CLEAN EDITORIAL STYLING (NO GRADIENTS, NO EMOJIS)
+# UNIFIED PALETTE: SLATE NAVY (#1E3A8A) + TEAL (#0D9488) + AMBER (#D97706)
 # =========================================================
+PRIMARY_NAVY = "#1E3A8A"
+PRIMARY_BLUE = "#2563EB"
+ACCENT_TEAL = "#0D9488"
+ACCENT_AMBER = "#D97706"
+MUTED_SLATE = "#94A3B8"
+CONTINUOUS_NAVY = ["#60A5FA", "#2563EB", "#1E40AF", "#0F172A"]
+
 st.markdown(
     """
     <style>
@@ -62,7 +69,7 @@ st.markdown(
     .note-box {
         background-color: #F8FAFC;
         border: 1px solid #E2E8F0;
-        border-left: 3px solid #1E40AF;
+        border-left: 3px solid #1E3A8A;
         padding: 0.85rem 1rem;
         border-radius: 6px;
         margin-bottom: 1rem;
@@ -90,26 +97,26 @@ CLUSTER_LABELS = {
 }
 
 CLUSTER_COLORS = {
-    "Cluster 0: Medium Baskets": "#2563EB",
-    "Cluster 1: Large / Wholesale Baskets": "#D97706",
-    "Cluster 2: Small Retail Baskets": "#059669",
+    "Cluster 0: Medium Baskets": PRIMARY_BLUE,
+    "Cluster 1: Large / Wholesale Baskets": ACCENT_AMBER,
+    "Cluster 2: Small Retail Baskets": ACCENT_TEAL,
 }
 
 CLUSTER_NOTES = {
     0: (
         "Cluster 0: Medium Baskets (57.63% of modeled invoices)",
         "Average 18.37 unique products and £296.77 per invoice. Represents standard retail orders suitable for themed product bundles.",
-        "#2563EB",
+        PRIMARY_BLUE,
     ),
     1: (
         "Cluster 1: Large / Wholesale Baskets (25.55% of modeled invoices)",
         "Average 66.57 unique products and £1,217.03 per invoice. High-volume B2B or reseller orders generating 793,364 rules at min_support = 0.01.",
-        "#D97706",
+        ACCENT_AMBER,
     ),
     2: (
         "Cluster 2: Small Retail Baskets (16.82% of modeled invoices)",
         "Average 5.95 unique products and £90.97 per invoice. Small everyday orders with sparse co-occurrence (6 rules at min_support = 0.01).",
-        "#059669",
+        ACCENT_TEAL,
     ),
 }
 
@@ -241,8 +248,8 @@ with tab1:
                         x=m_view["Month"],
                         y=m_view["Total_Transactions"],
                         name="Invoices",
-                        marker_color="#2563EB",
-                        opacity=0.85,
+                        marker_color=PRIMARY_BLUE,
+                        opacity=0.88,
                     ),
                     secondary_y=False,
                 )
@@ -252,7 +259,7 @@ with tab1:
                         y=m_view["Total_Sales"],
                         name="Sales (£)",
                         mode="lines+markers",
-                        line=dict(color="#D97706", width=2.5),
+                        line=dict(color=ACCENT_AMBER, width=2.5),
                         marker=dict(size=6),
                     ),
                     secondary_y=True,
@@ -283,7 +290,7 @@ with tab1:
                     y=funnel_stages,
                     x=funnel_vals,
                     textinfo="value+percent initial",
-                    marker={"color": ["#1E3A8A", "#2563EB", "#3B82F6", "#059669"]},
+                    marker={"color": [PRIMARY_NAVY, PRIMARY_BLUE, "#3B82F6", ACCENT_TEAL]},
                 )
             )
             fig_funnel.update_layout(
@@ -321,12 +328,14 @@ with tab1:
                     x=metric_choice,
                     y="Itemname",
                     orientation="h",
-                    color_discrete_sequence=["#2563EB"],
+                    color=metric_choice,
+                    color_continuous_scale=CONTINUOUS_NAVY,
                 )
                 fig_top.update_layout(
                     template="plotly_white",
                     height=390,
                     showlegend=False,
+                    coloraxis_showscale=False,
                     margin=dict(l=10, r=10, t=10, b=10),
                     yaxis_title="",
                 )
@@ -356,7 +365,7 @@ with tab1:
                     .reset_index()
                 )
                 b_grouped["Color"] = [
-                    "#94A3B8" if "Excluded" in str(g) else "#2563EB"
+                    MUTED_SLATE if "Excluded" in str(g) else PRIMARY_BLUE
                     for g in b_grouped["Group"]
                 ]
                 fig_basket = go.Figure(
@@ -391,7 +400,7 @@ with tab2:
                     y=eval_df["SSE"],
                     name="SSE (Inertia)",
                     mode="lines+markers",
-                    line=dict(color="#2563EB", width=2.5),
+                    line=dict(color=PRIMARY_BLUE, width=2.5),
                     marker=dict(size=7),
                 ),
                 secondary_y=False,
@@ -402,7 +411,7 @@ with tab2:
                     y=eval_df["Silhouette_Score"],
                     name="Silhouette Score",
                     mode="lines+markers",
-                    line=dict(color="#D97706", width=2.5, dash="dot"),
+                    line=dict(color=ACCENT_AMBER, width=2.5, dash="dot"),
                     marker=dict(size=7),
                 ),
                 secondary_y=True,
@@ -410,7 +419,7 @@ with tab2:
             fig_eval.add_vline(
                 x=3,
                 line_dash="dash",
-                line_color="#059669",
+                line_color=ACCENT_TEAL,
                 annotation_text="K = 3",
                 annotation_position="top right",
             )
@@ -481,7 +490,7 @@ with tab2:
                     color="Segment",
                     color_discrete_map=CLUSTER_COLORS,
                     hover_data=["BillNo", "Total_Quantity", "Total_Transaction"],
-                    opacity=0.65,
+                    opacity=0.7,
                 )
                 fig_sc.update_layout(height=500, margin=dict(l=0, r=0, t=10, b=0))
             else:
@@ -493,7 +502,7 @@ with tab2:
                         color="Segment",
                         color_discrete_map=CLUSTER_COLORS,
                         hover_data=["BillNo", "Unique_Products", "Total_Quantity", "Total_Transaction"],
-                        opacity=0.65,
+                        opacity=0.7,
                     )
                 else:
                     q99_q = ic_sample["Total_Quantity"].quantile(0.99)
@@ -509,7 +518,7 @@ with tab2:
                         color="Segment",
                         color_discrete_map=CLUSTER_COLORS,
                         hover_data=["BillNo", "Unique_Products"],
-                        opacity=0.65,
+                        opacity=0.7,
                     )
                 fig_sc.update_layout(
                     template="plotly_white",
@@ -538,7 +547,7 @@ with tab3:
                     log_y=True,
                     text="Rules_After_Lift",
                     labels={"color": "Min Support", "Rules_After_Lift": "Rules (Log Scale)"},
-                    color_discrete_sequence=["#1E3A8A", "#2563EB", "#60A5FA"],
+                    color_discrete_sequence=[PRIMARY_NAVY, PRIMARY_BLUE, ACCENT_TEAL],
                 )
                 fig_eval_bar.update_layout(
                     template="plotly_white",
@@ -593,7 +602,7 @@ with tab3:
                         f"Displaying top 3,000 rules by Lift out of {len(filtered):,} matched rules."
                     )
 
-                c_sc, c_bar = st.columns([1.2, 1])
+                c_sc, c_bar = st.columns([1.15, 1])
                 with c_sc:
                     fig_rules = px.scatter(
                         plot_df,
@@ -601,19 +610,30 @@ with tab3:
                         y="confidence",
                         size="lift",
                         color="lift",
+                        size_max=18,
                         hover_data=["antecedents", "consequents", "lift"],
-                        color_continuous_scale="Blues",
+                        color_continuous_scale=[ACCENT_TEAL, PRIMARY_BLUE, PRIMARY_NAVY],
                         title="Support vs Confidence (Color & Size = Lift)",
                     )
-                    fig_rules.update_layout(template="plotly_white", height=380)
+                    fig_rules.update_traces(
+                        marker=dict(
+                            opacity=0.78,
+                            line=dict(width=0.4, color="rgba(15, 23, 42, 0.35)"),
+                        )
+                    )
+                    fig_rules.update_layout(
+                        template="plotly_white",
+                        height=400,
+                        margin=dict(l=10, r=10, t=40, b=10),
+                    )
                     st.plotly_chart(fig_rules, use_container_width=True)
 
                 with c_bar:
                     top_rules = filtered.head(10).copy()
                     top_rules["Rule"] = (
-                        top_rules["antecedents"].str.slice(0, 22)
+                        top_rules["antecedents"].str.slice(0, 20)
                         + " -> "
-                        + top_rules["consequents"].str.slice(0, 22)
+                        + top_rules["consequents"].str.slice(0, 20)
                     )
                     fig_top_r = px.bar(
                         top_rules.sort_values("lift", ascending=True),
@@ -621,13 +641,14 @@ with tab3:
                         y="Rule",
                         orientation="h",
                         color="confidence",
-                        color_continuous_scale="Blues",
+                        color_continuous_scale=CONTINUOUS_NAVY,
                         title="Top 10 Rules by Lift",
                     )
                     fig_top_r.update_layout(
                         template="plotly_white",
-                        height=380,
+                        height=400,
                         yaxis_title="",
+                        margin=dict(l=10, r=10, t=40, b=10),
                     )
                     st.plotly_chart(fig_top_r, use_container_width=True)
 
@@ -724,7 +745,7 @@ with tab4:
                         y="consequents",
                         orientation="h",
                         color="confidence",
-                        color_continuous_scale="Blues",
+                        color_continuous_scale=CONTINUOUS_NAVY,
                         title="Top Co-Purchased Products by Lift",
                     )
                     fig_rec.update_layout(
