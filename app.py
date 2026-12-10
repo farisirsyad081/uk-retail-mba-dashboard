@@ -37,35 +37,44 @@ st.markdown(
         border-right: 1px solid #E2E8F0;
     }
 
-    /* Header card with crisp navy left accent (no gradient) */
+    /* Solid navy header block (flat, clean, no gradient) */
     .page-header {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-left: 5px solid #1E3A8A;
-        border-radius: 10px;
-        padding: 1.15rem 1.5rem;
-        margin-bottom: 1.1rem;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    }
-    .page-header .eyebrow {
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #1E3A8A;
-        margin-bottom: 0.25rem;
+        background-color: #1E3A8A;
+        border-radius: 8px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.15rem;
     }
     .page-header h1 {
         font-size: 1.65rem !important;
         font-weight: 700 !important;
-        color: #0F172A !important;
+        color: #FFFFFF !important;
         margin: 0 0 0.25rem 0 !important;
-        letter-spacing: -0.015em;
+        letter-spacing: -0.01em;
     }
     .page-header p {
         font-size: 0.9rem;
-        color: #64748B;
+        color: #CBD5E1;
         margin: 0;
+    }
+    .kpi-solid {
+        background-color: #1E3A8A;
+        border-radius: 10px;
+        padding: 0.95rem 1.1rem;
+        color: #FFFFFF;
+    }
+    .kpi-solid.teal {
+        background-color: #0D9488;
+    }
+    .kpi-solid .k-lbl {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #E2E8F0;
+        margin-bottom: 0.25rem;
+    }
+    .kpi-solid .k-val {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #FFFFFF;
     }
 
     /* White KPI cards with subtle elevation */
@@ -129,15 +138,13 @@ st.markdown(
         color: #0F172A;
     }
 
-    /* Note callout box */
+    /* Soft color-blocked callout box */
     .note-box {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-left: 4px solid #1E3A8A;
-        padding: 0.85rem 1.1rem;
+        background-color: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        padding: 0.9rem 1.15rem;
         border-radius: 8px;
         margin-bottom: 1rem;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .note-box strong {
         color: #0F172A;
@@ -239,9 +246,8 @@ rules_df = load_rules()
 st.markdown(
     """
     <div class="page-header">
-        <div class="eyebrow">Data Mining &amp; Visualization | Department of Statistics, ITS</div>
         <h1>UK Online Retail Segmentation &amp; Market Basket Analysis</h1>
-        <p>Transaction period: Dec 2010 to Dec 2011 &nbsp;|&nbsp; K-Means Clustering (K = 3) &amp; Apriori Association Rule Mining</p>
+        <p>Department of Statistics, ITS &nbsp;|&nbsp; Dec 2010 – Dec 2011 &nbsp;|&nbsp; K-Means Clustering (K = 3) &amp; Apriori Association Rules</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -292,9 +298,17 @@ with tab1:
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Clean UK Rows", "480,472")
     c2.metric("Valid Invoices", "17,933")
-    c3.metric("Modeled Invoices", "16,524")
+    with c3:
+        st.markdown(
+            '<div class="kpi-solid"><div class="k-lbl">Modeled Invoices</div><div class="k-val">16,524</div></div>',
+            unsafe_allow_html=True,
+        )
     c4.metric("Unique Products", "3,993")
-    c5.metric("Valid Product Sales", "£8.77M")
+    with c5:
+        st.markdown(
+            '<div class="kpi-solid teal"><div class="k-lbl">Valid Product Sales</div><div class="k-val">£8.77M</div></div>',
+            unsafe_allow_html=True,
+        )
 
     st.write("")
     col_trend, col_funnel = st.columns([2, 1])
@@ -513,11 +527,13 @@ with tab2:
         horizontal=True,
     )
 
+    CLUSTER_BG = {0: ("#EFF6FF", "#BFDBFE"), 1: ("#FFFBEB", "#FDE68A"), 2: ("#ECFDF5", "#A7F3D0")}
     if sel_cluster != "All Clusters":
-        title, desc, color = CLUSTER_NOTES[sel_cluster]
+        title, desc, _ = CLUSTER_NOTES[sel_cluster]
+        bg, bd = CLUSTER_BG[sel_cluster]
         st.markdown(
             f"""
-            <div class="note-box" style="border-left-color: {color};">
+            <div class="note-box" style="background-color: {bg}; border-color: {bd};">
                 <strong>{title}</strong>
                 <p>{desc}</p>
             </div>
