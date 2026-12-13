@@ -183,7 +183,6 @@ st.markdown(
 )
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
-NON_PRODUCTS = ["DOTCOM POSTAGE", "POSTAGE", "MANUAL"]
 
 CLUSTER_LABELS = {
     0: "Cluster 0: Medium Baskets",
@@ -280,18 +279,13 @@ st.markdown(
 # SIDEBAR
 # =========================================================
 with st.sidebar:
-    st.subheader("Controls")
-    exclude_non_prod = st.checkbox(
-        "Exclude non-product items (DOTCOM POSTAGE, POSTAGE, MANUAL)",
-        value=True,
-    )
-    st.divider()
     st.subheader("Dataset Summary")
     st.markdown(
         f"""
         <div class="sb-row"><span class="lbl">Raw records</span><span class="val">522,064</span></div>
         <div class="sb-row"><span class="lbl">After cleaning</span><span class="val">514,848</span></div>
         <div class="sb-row"><span class="lbl">UK subset</span><span class="val">480,472</span></div>
+        <div class="sb-row"><span class="lbl">Non-product excluded</span><span class="val">1,038 rows</span></div>
         <div class="sb-row"><span class="lbl">Valid product rows</span><span class="val">479,268</span></div>
         <div class="sb-row"><span class="lbl">Modeled invoices</span><span class="val">16,524</span></div>
         <div class="sb-row"><span class="lbl">Unique products</span><span class="val">3,993</span></div>
@@ -420,8 +414,6 @@ with tab1:
 
             if not product_df.empty:
                 p_view = product_df.copy()
-                if exclude_non_prod:
-                    p_view = p_view[~p_view["Itemname"].isin(NON_PRODUCTS)]
                 if prod_search.strip():
                     p_view = p_view[
                         p_view["Itemname"].str.contains(prod_search.strip(), case=False, na=False)
